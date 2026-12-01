@@ -675,7 +675,8 @@ class ChobatsuReportsFlowTest < ActionDispatch::IntegrationTest
       merit_fee_total: 20000
     )
 
-    CloudflarePdfClient.stub(:render, lambda { |html:|
+    original_render = CloudflarePdfClient.method(:render)
+    CloudflarePdfClient.define_singleton_method(:render) do |html:|
       assert_includes html, "#{@region.name}　#{@event.name}挙行一覧"
       assert_includes html, "超抜引保師数"
       assert_includes html, "超抜霊数"
@@ -683,8 +684,12 @@ class ChobatsuReportsFlowTest < ActionDispatch::IntegrationTest
       assert_includes html, "未使用番号"
       assert_includes html, "5〜1667(1663)"
       "%PDF-1.7"
-    }) do
+    end
+
+    begin
       get export_chobatsu_reports_path(event_id: @event.id, region_id: @region.id)
+    ensure
+      CloudflarePdfClient.define_singleton_method(:render, original_render)
     end
 
     assert_response :success
@@ -706,13 +711,18 @@ class ChobatsuReportsFlowTest < ActionDispatch::IntegrationTest
       merit_fee_total: 20_000
     )
 
-    CloudflarePdfClient.stub(:render, lambda { |html:|
+    original_render = CloudflarePdfClient.method(:render)
+    CloudflarePdfClient.define_singleton_method(:render) do |html:|
       assert_includes html, "#{@region.name}　#{@event.name}挙行一覧"
       assert_includes html, "上記、挙行いたしました。"
       assert_includes html, "2026年12月1日"
       "%PDF-1.7"
-    }) do
+    end
+
+    begin
       get submission_export_chobatsu_reports_path(event_id: @event.id, region_id: @region.id)
+    ensure
+      CloudflarePdfClient.define_singleton_method(:render, original_render)
     end
 
     assert_response :success
