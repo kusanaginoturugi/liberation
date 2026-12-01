@@ -730,6 +730,7 @@ class ChobatsuReportsFlowTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "使用番号"
     assert_not_includes response.body, "功徳費合計"
     assert_includes response.body, "上記、挙行いたしました。"
+    assert_includes response.body, "2026年12月1日"
     assert_includes response.body, "大同聖明王院管理委員会"
     assert_includes response.body, "事務局　尾ノ上裕美"
     assert_includes response.body, "size: A4 landscape"

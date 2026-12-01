@@ -75,7 +75,7 @@ class ChobatsuReportsController < ApplicationController
 
     @submission_reports = reports
     @submission_report_numbers = reports.ids.each_with_index.to_h { |id, index| [ id, index + 1 ] }
-    @submission_date = Date.current
+    @submission_date = Date.new(2026, 12, 1)
 
     render :submission_export, layout: false
   end
