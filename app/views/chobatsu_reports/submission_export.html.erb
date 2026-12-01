@@ -2,7 +2,7 @@
 <html lang="ja">
   <head>
     <meta charset="utf-8">
-    <title>【<%= @selected_event.name %>】挙行一覧表@<%= @selected_region.name %>（提出用）</title>
+    <title>【<%= @selected_event.name %>】挙行一覧表@<%= @selected_region.name %></title>
     <style>
       @page {
         size: A4 landscape;
@@ -108,7 +108,7 @@
   </head>
   <body>
     <main class="submission-document">
-      <h1><%= @selected_region.name %>　<%= @selected_event.name %>挙行一覧（提出用）</h1>
+      <h1><%= @selected_region.name %>　<%= @selected_event.name %>挙行一覧</h1>
 
       <table class="submission-table">
         <thead>
