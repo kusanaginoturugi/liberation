@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <title>【<%= @selected_event.name %>】挙行一覧表@<%= @selected_region.name %>（提出用）</title>
+    <style>
+      @page {
+        size: A4 landscape;
+        margin: 4mm;
+      }
+
+      html,
+      body {
+        height: 202mm;
+        overflow: hidden;
+      }
+
+      body {
+        margin: 0;
+        color: #2b231d;
+        font-family: "Hiragino Sans", "Yu Gothic", sans-serif;
+        font-size: 11px;
+        font-weight: 600;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .submission-document {
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        height: 202mm;
+      }
+
+      h1 {
+        margin: 0 0 3mm;
+        font-size: 18px;
+        font-weight: 700;
+        text-align: center;
+        white-space: nowrap;
+      }
+
+      .submission-table {
+        width: 100%;
+        height: 159mm;
+        border-collapse: collapse;
+        table-layout: fixed;
+        font-size: 11px;
+      }
+
+      .submission-table th,
+      .submission-table td {
+        padding: 2px 4px;
+        border: 1px solid #6a5d52;
+        line-height: 1.15;
+        text-align: center;
+        vertical-align: middle;
+      }
+
+      .submission-table th {
+        background: #f3eee8;
+        font-weight: 700;
+      }
+
+      .submission-table th:nth-child(1) { width: 6%; }
+      .submission-table th:nth-child(2) { width: 12%; }
+      .submission-table th:nth-child(3) { width: 22%; }
+      .submission-table th:nth-child(4) { width: 15%; }
+      .submission-table th:nth-child(5) { width: 15%; }
+      .submission-table th:nth-child(6) { width: 30%; }
+
+      .submission-table td:nth-child(4),
+      .submission-table td:nth-child(5) {
+        text-align: right;
+      }
+
+      .submission-table td:nth-child(6) {
+        text-align: left;
+      }
+
+      .submission-table tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .submission-line {
+        line-height: 1.15;
+      }
+
+      .submission-line--spaced {
+        margin-top: 0.42em;
+      }
+
+      .submission-declaration {
+        align-self: flex-end;
+        margin-top: 5mm;
+        width: 290px;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.6;
+      }
+
+      .submission-declaration-date,
+      .submission-declaration-signer {
+        text-align: right;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="submission-document">
+      <h1><%= @selected_region.name %>　<%= @selected_event.name %>挙行一覧（提出用）</h1>
+
+      <table class="submission-table">
+        <thead>
+          <tr>
+            <th>No.</th>
+            <th>挙行日</th>
+            <th>伝道会名</th>
+            <th>超抜引保師数</th>
+            <th>超抜霊数</th>
+            <th>使用番号</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @submission_reports.each do |report| %>
+            <tr>
+              <td><%= @submission_report_numbers[report.id] %></td>
+              <td><%= report.ceremony_date.strftime("%m/%d") %></td>
+              <td><% report.report_display_name_lines.each_with_index do |line, line_index| %><div class="submission-line <%= "submission-line--spaced" if report.joint_report? && line_index > 1 %>"><%= line %></div><% end %></td>
+              <td><% report.participant_count_value_lines.each_with_index do |line, line_index| %><div class="submission-line <%= "submission-line--spaced" if line_index.positive? %>"><%= line %></div><% end %></td>
+              <td><% report.usage_count_value_lines.each_with_index do |line, line_index| %><div class="submission-line <%= "submission-line--spaced" if line_index.positive? %>"><%= line %></div><% end %></td>
+              <td><% report.serial_number_range_value_lines.each_with_index do |line, line_index| %><div class="submission-line <%= "submission-line--spaced" if line_index.positive? %>"><%= line %></div><% end %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+
+      <section class="submission-declaration">
+        <div>上記、挙行いたしました。</div>
+        <div class="submission-declaration-date"><%= @submission_date.strftime("%Y年%-m月%-d日") %></div>
+        <div class="submission-declaration-signer">大同聖明王院管理委員会</div>
+        <div class="submission-declaration-signer">事務局　尾ノ上裕美</div>
+      </section>
+    </main>
+    <script>
+      window.addEventListener("load", () => window.print())
+    </script>
+  </body>
+</html>

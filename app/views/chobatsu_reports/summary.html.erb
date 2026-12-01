@@ -29,6 +29,11 @@
           class: "button-secondary compact-button",
           target: "_blank",
           rel: "noopener" %>
+      <%= link_to "提出用PDF",
+          submission_export_chobatsu_reports_path(event_id: @selected_event&.id, region_id: @selected_region&.id),
+          class: "button-secondary compact-button",
+          target: "_blank",
+          rel: "noopener" %>
     </div>
   </header>
 

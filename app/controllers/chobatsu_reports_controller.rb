@@ -1,10 +1,10 @@
 class ChobatsuReportsController < ApplicationController
-  allow_unauthenticated_access only: [ :index, :summary, :export ]
+  allow_unauthenticated_access only: [ :index, :summary, :export, :submission_export ]
 
   before_action :load_index_collections, only: [ :index ]
   before_action :load_summary_collections, only: [ :summary ]
   before_action :load_form_collections, only: [ :new, :create ]
-  before_action :load_export_collections, only: [ :export ]
+  before_action :load_export_collections, only: [ :export, :submission_export ]
   before_action :set_report, only: [ :edit, :update, :destroy ]
   before_action :require_open_report_event!, only: [ :edit, :update, :destroy ]
   before_action :authorize_report_edit!, only: [ :edit, :update ]
@@ -66,6 +66,18 @@ class ChobatsuReportsController < ApplicationController
                   type: "text/csv; charset=#{csv_charset}"
       end
     end
+  end
+
+  def submission_export
+    reports = reports_for_region_and_event(@selected_region.id, @selected_event.id)
+              .includes(:user)
+              .reorder(ceremony_date: :asc, id: :asc)
+
+    @submission_reports = reports
+    @submission_report_numbers = reports.ids.each_with_index.to_h { |id, index| [ id, index + 1 ] }
+    @submission_date = Date.current
+
+    render :submission_export, layout: false
   end
 
   def create

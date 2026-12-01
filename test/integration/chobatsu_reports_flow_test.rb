@@ -329,6 +329,7 @@ class ChobatsuReportsFlowTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "UTF-8(BOM)"
     assert_includes response.body, "SJIS"
     assert_includes response.body, "PDF出力"
+    assert_includes response.body, "提出用PDF"
     assert_includes response.body, "04/09"
     assert_includes response.body, @meeting.name
     assert_includes response.body, "超抜引保師数"
@@ -703,6 +704,36 @@ class ChobatsuReportsFlowTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "joint-report-value-line"
     assert_includes response.body, "serial-number-line--spaced"
     assert_includes response.body, 'class="report-export-table"'
+    assert_includes response.body, "window.print()"
+  end
+
+  test "report page exports one-page submission pdf" do
+    ChobatsuReport.create!(
+      ceremony_date: Date.new(2026, 4, 9),
+      region: @region,
+      event: @event,
+      user: @user,
+      fellowship: @meeting,
+      participant_count: 2,
+      serial_number_from: 1,
+      serial_number_to: 4,
+      merit_fee_total: 20_000
+    )
+
+    get submission_export_chobatsu_reports_path(event_id: @event.id, region_id: @region.id)
+
+    assert_response :success
+    assert_equal "text/html", response.media_type
+    assert_includes response.body, "提出用"
+    assert_includes response.body, "超抜引保師数"
+    assert_includes response.body, "超抜霊数"
+    assert_includes response.body, "使用番号"
+    assert_not_includes response.body, "功徳費合計"
+    assert_includes response.body, "上記、挙行いたしました。"
+    assert_includes response.body, "大同聖明王院管理委員会"
+    assert_includes response.body, "事務局　尾ノ上裕美"
+    assert_includes response.body, "size: A4 landscape"
+    assert_includes response.body, "height: 159mm"
     assert_includes response.body, "window.print()"
   end
 

@@ -39,6 +39,7 @@ Rails.application.routes.draw do
   resources :chobatsu_reports, only: [ :index, :new, :create, :edit, :update, :destroy ] do
     collection do
       get :export
+      get :submission_export
       get :summary
       get :serial_number_conflicts
     end
