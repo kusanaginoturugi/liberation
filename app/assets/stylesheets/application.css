@@ -1321,8 +1321,8 @@ body.number-shadow-disabled .serial-grid td {
 .summary-table .summary-unused-serial-summary {
   align-items: baseline;
   display: flex;
-  gap: 0.75rem;
-  justify-content: space-between;
+  gap: 3em;
+  justify-content: flex-start;
   margin-bottom: 0.25rem;
 }
 
