@@ -57,7 +57,10 @@ class ChobatsuReportsController < ApplicationController
 
     respond_to do |format|
       format.html do
-        render :export, layout: false
+        send_data rendered_pdf("chobatsu_reports/export"),
+                  filename: report_pdf_filename,
+                  type: "application/pdf",
+                  disposition: "attachment"
       end
 
       format.csv do
@@ -66,6 +69,8 @@ class ChobatsuReportsController < ApplicationController
                   type: "text/csv; charset=#{csv_charset}"
       end
     end
+  rescue CloudflarePdfClient::Error => error
+    render plain: error.message, status: :service_unavailable
   end
 
   def submission_export
@@ -77,7 +82,12 @@ class ChobatsuReportsController < ApplicationController
     @submission_report_numbers = reports.ids.each_with_index.to_h { |id, index| [ id, index + 1 ] }
     @submission_date = Date.new(2026, 12, 1)
 
-    render :submission_export, layout: false
+    send_data rendered_pdf("chobatsu_reports/submission_export"),
+              filename: submission_report_pdf_filename,
+              type: "application/pdf",
+              disposition: "attachment"
+  rescue CloudflarePdfClient::Error => error
+    render plain: error.message, status: :service_unavailable
   end
 
   def create
@@ -552,6 +562,18 @@ class ChobatsuReportsController < ApplicationController
   def export_filename(extension)
     event_token = @selected_event&.id || "event"
     "gyoko_hokoku_#{event_token}.#{extension}"
+  end
+
+  def rendered_pdf(template)
+    CloudflarePdfClient.render(html: render_to_string(template: template, layout: false))
+  end
+
+  def report_pdf_filename
+    "【#{@selected_event.name}】挙行一覧表@#{@selected_region.name}.pdf"
+  end
+
+  def submission_report_pdf_filename
+    "【#{@selected_event.name}】挙行一覧表@#{@selected_region.name}_提出用.pdf"
   end
 
   def csv_line(values)

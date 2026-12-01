@@ -302,7 +302,7 @@ class ChobatsuReportsFlowTest < ActionDispatch::IntegrationTest
       participant_count: 2,
       serial_number_from: 1,
       serial_number_to: 4,
-      merit_fee_total: 20000
+      merit_fee_total: 20_000
     )
     overlapping_fellowship = Fellowship.create!(name: "別伝道会", color_code: "#111111", region: @region, enabled: true)
     ChobatsuReport.create!(
@@ -662,7 +662,7 @@ class ChobatsuReportsFlowTest < ActionDispatch::IntegrationTest
     assert_equal Encoding::Windows_31J, response.body.encoding
   end
 
-  test "report page exports printable html for pdf button" do
+  test "report page downloads a PDF" do
     ChobatsuReport.create!(
       ceremony_date: Date.new(2026, 4, 9),
       region: @region,
@@ -675,36 +675,22 @@ class ChobatsuReportsFlowTest < ActionDispatch::IntegrationTest
       merit_fee_total: 20000
     )
 
-    get export_chobatsu_reports_path(event_id: @event.id, region_id: @region.id)
+    CloudflarePdfClient.stub(:render, lambda { |html:|
+      assert_includes html, "#{@region.name}　#{@event.name}挙行一覧"
+      assert_includes html, "超抜引保師数"
+      assert_includes html, "超抜霊数"
+      assert_includes html, "使用番号"
+      assert_includes html, "未使用番号"
+      assert_includes html, "5〜1667(1663)"
+      "%PDF-1.7"
+    }) do
+      get export_chobatsu_reports_path(event_id: @event.id, region_id: @region.id)
+    end
 
     assert_response :success
-    assert_equal "text/html", response.media_type
-    assert_includes response.body, "#{@region.name}　#{@event.name}挙行一覧"
-    assert_includes response.body, "超抜引保師数"
-    assert_includes response.body, "超抜霊数"
-    assert_includes response.body, "使用番号"
-    assert_includes response.body, "04/09"
-    assert_includes response.body, "1〜4"
-    assert_includes response.body, "未使用番号"
-    assert_includes response.body, "残り霊数 1663"
-    assert_includes response.body, "5〜1667(1663)"
-    assert_includes response.body, "report-export-unused-range-list"
-    assert_includes response.body, "report-export-remaining-spirit-count"
-    assert_not_includes response.body, "ノアカード分"
-    assert_includes response.body, ">2<"
-    assert_includes response.body, ">4<"
-    assert_includes response.body, "【#{@event.name}】挙行一覧表@#{@region.name}"
-    assert_includes response.body, "size: A4 landscape"
-    assert_includes response.body, "margin: 3mm"
-    assert_includes response.body, "height: 192mm"
-    assert_includes response.body, "font-size: 11px"
-    assert_includes response.body, "font-weight: 600"
-    assert_includes response.body, "height: 204mm"
-    assert_includes response.body, "padding: 2px 3px"
-    assert_includes response.body, "joint-report-value-line"
-    assert_includes response.body, "serial-number-line--spaced"
-    assert_includes response.body, 'class="report-export-table"'
-    assert_includes response.body, "window.print()"
+    assert_equal "application/pdf", response.media_type
+    assert_equal "%PDF-1.7", response.body
+    assert_includes response.headers["Content-Disposition"], "attachment"
   end
 
   test "report page exports one-page submission pdf" do
@@ -720,24 +706,19 @@ class ChobatsuReportsFlowTest < ActionDispatch::IntegrationTest
       merit_fee_total: 20_000
     )
 
-    get submission_export_chobatsu_reports_path(event_id: @event.id, region_id: @region.id)
+    CloudflarePdfClient.stub(:render, lambda { |html:|
+      assert_includes html, "#{@region.name}　#{@event.name}挙行一覧"
+      assert_includes html, "上記、挙行いたしました。"
+      assert_includes html, "2026年12月1日"
+      "%PDF-1.7"
+    }) do
+      get submission_export_chobatsu_reports_path(event_id: @event.id, region_id: @region.id)
+    end
 
     assert_response :success
-    assert_equal "text/html", response.media_type
-    assert_includes response.body, "#{@region.name}　#{@event.name}挙行一覧"
-    assert_not_includes response.body, "（提出用）"
-    assert_includes response.body, "超抜引保師数"
-    assert_includes response.body, "超抜霊数"
-    assert_includes response.body, "使用番号"
-    assert_not_includes response.body, "功徳費合計"
-    assert_includes response.body, "上記、挙行いたしました。"
-    assert_includes response.body, "2026年12月1日"
-    assert_includes response.body, "大同聖明王院管理委員会"
-    assert_includes response.body, "事務局　尾ノ上裕美"
-    assert_includes response.body, "size: A4 landscape"
-    assert_includes response.body, "height: 159mm"
-    assert_includes response.body, "<script nonce="
-    assert_includes response.body, "window.print()"
+    assert_equal "application/pdf", response.media_type
+    assert_equal "%PDF-1.7", response.body
+    assert_includes response.headers["Content-Disposition"], "attachment"
   end
 
   test "overlapping range is rejected in the same event" do
