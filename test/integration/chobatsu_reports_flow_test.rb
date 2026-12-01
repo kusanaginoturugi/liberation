@@ -735,6 +735,7 @@ class ChobatsuReportsFlowTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "事務局　尾ノ上裕美"
     assert_includes response.body, "size: A4 landscape"
     assert_includes response.body, "height: 159mm"
+    assert_includes response.body, '<script nonce='
     assert_includes response.body, "window.print()"
   end
 
