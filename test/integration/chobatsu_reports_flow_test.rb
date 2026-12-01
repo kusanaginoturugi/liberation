@@ -675,14 +675,10 @@ class ChobatsuReportsFlowTest < ActionDispatch::IntegrationTest
       merit_fee_total: 20000
     )
 
+    rendered_html = nil
     original_render = CloudflarePdfClient.method(:render)
     CloudflarePdfClient.define_singleton_method(:render) do |html:|
-      assert_includes html, "#{@region.name}　#{@event.name}挙行一覧"
-      assert_includes html, "超抜引保師数"
-      assert_includes html, "超抜霊数"
-      assert_includes html, "使用番号"
-      assert_includes html, "未使用番号"
-      assert_includes html, "5〜1667(1663)"
+      rendered_html = html
       "%PDF-1.7"
     end
 
@@ -696,6 +692,12 @@ class ChobatsuReportsFlowTest < ActionDispatch::IntegrationTest
     assert_equal "application/pdf", response.media_type
     assert_equal "%PDF-1.7", response.body
     assert_includes response.headers["Content-Disposition"], "attachment"
+    assert_includes rendered_html, "#{@region.name}　#{@event.name}挙行一覧"
+    assert_includes rendered_html, "超抜引保師数"
+    assert_includes rendered_html, "超抜霊数"
+    assert_includes rendered_html, "使用番号"
+    assert_includes rendered_html, "未使用番号"
+    assert_includes rendered_html, "5〜1667(1663)"
   end
 
   test "report page exports one-page submission pdf" do
@@ -711,11 +713,10 @@ class ChobatsuReportsFlowTest < ActionDispatch::IntegrationTest
       merit_fee_total: 20_000
     )
 
+    rendered_html = nil
     original_render = CloudflarePdfClient.method(:render)
     CloudflarePdfClient.define_singleton_method(:render) do |html:|
-      assert_includes html, "#{@region.name}　#{@event.name}挙行一覧"
-      assert_includes html, "上記、挙行いたしました。"
-      assert_includes html, "2026年12月1日"
+      rendered_html = html
       "%PDF-1.7"
     end
 
@@ -729,6 +730,9 @@ class ChobatsuReportsFlowTest < ActionDispatch::IntegrationTest
     assert_equal "application/pdf", response.media_type
     assert_equal "%PDF-1.7", response.body
     assert_includes response.headers["Content-Disposition"], "attachment"
+    assert_includes rendered_html, "#{@region.name}　#{@event.name}挙行一覧"
+    assert_includes rendered_html, "上記、挙行いたしました。"
+    assert_includes rendered_html, "2026年12月1日"
   end
 
   test "overlapping range is rejected in the same event" do
